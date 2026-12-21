@@ -8769,4 +8769,160 @@ document.addEventListener('click',function(e){
 },true);
 })();
 </script>
+<style>
+#plantPage.open,#animalPage.open,#morePage.open,#noteWrap.open{background:#03170f!important;z-index:90!important}
+#bottomNav{z-index:9999!important}
+</style>
+<script>
+(function(){
+var MAP={leaf:'plantPage',pets:'animalPage',grid:'morePage',note:'noteWrap'};
+setInterval(function(){
+ var a=document.querySelector('#bottomNav .bn-item.active');if(!a)return;
+ var id=MAP[a.dataset.bn];if(!id)return;
+ var pg=document.getElementById(id);
+ if(pg&&!pg.classList.contains('open')){pg.classList.add('open');pg.style.display='';}
+},300);
+/* উদ্ভিদ পেজে সার্চ করলে হোমের গ্লোবাল সার্চ চলবে না */
+document.addEventListener('input',function(e){
+ if(e.target.id!=='q')return;
+ var pg=document.getElementById('plantPage');
+ if(!pg||!pg.classList.contains('open'))return;
+ e.stopPropagation();
+ document.body.classList.remove('searching');
+ var box=document.getElementById('smart');if(box)box.style.display='none';
+ if(typeof render==='function')render();
+},true);
+})();
+</script>
+<style>
+#plantPage.open #dash{display:block!important}
+body.searching #plantPage.open #list,body.tabview #plantPage.open #list{display:block!important}
+body.searching #plantPage.open .bar,body.tabview #plantPage.open .bar{display:flex!important}
+body:not(.searching):not(.tabview):not(.catview) #plantPage.open #list,
+body:not(.searching):not(.tabview):not(.catview) #plantPage.open .bar,
+body:not(.searching):not(.tabview):not(.catview) #plantPage.open #photoBar,
+body:not(.searching):not(.tabview):not(.catview) #plantPage.open #phStat,
+body:not(.searching):not(.tabview):not(.catview) #plantPage.open #more{display:none!important}
+</style>
+<script>
+(function(){
+setInterval(function(){
+ var pg=document.getElementById('plantPage');
+ if(pg&&pg.classList.contains('open')){
+   var list=document.getElementById('list');
+   if(list&&!list.children.length&&typeof render==='function')render();
+ }
+},500);
+})();
+</script>
+<script>
+document.addEventListener('input',function(e){
+ if(e.target.id!=='plantSearch')return;
+ e.stopPropagation();
+ var q=document.getElementById('q');if(q)q.value=e.target.value;
+ if(e.target.value.trim())document.body.classList.add('searching');else document.body.classList.remove('searching');
+ if(typeof render==='function')render();
+ var list=document.getElementById('list');if(list)list.style.display='block';
+},true);
+document.addEventListener('keydown',function(e){
+ if(e.target.id==='plantSearch'&&e.key==='Enter'){e.stopPropagation();e.preventDefault();}
+},true);
+</script>
+<script>
+(function(){
+var t=null;
+document.addEventListener('input',function(e){
+ if(e.target.id==='gsBox'){
+   e.stopPropagation();
+   clearTimeout(t);
+   var v=e.target.value;
+   t=setTimeout(function(){
+     if(!v.trim()){var r=document.getElementById('gsRes');if(r){r.style.display='none';r.innerHTML='';}return;}
+     var b=document.getElementById('gsBtn');if(b)b.click();
+   },450);
+ }
+ if(e.target.id==='plantSearch'){
+   var g=document.getElementById('gsBox');if(g)g.value='';
+ }
+},true);
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('#bottomNav .bn-item');if(!b)return;
+ if(b.dataset.bn==='home'){
+   var p=document.getElementById('plantSearch');if(p)p.value='';
+   var q=document.getElementById('q');if(q)q.value='';
+   document.body.classList.remove('searching');
+   if(typeof render==='function')render();
+ }
+ if(b.dataset.bn==='leaf'){
+   var g=document.getElementById('gsBox');if(g)g.value='';
+   var r=document.getElementById('gsRes');if(r){r.style.display='none';r.innerHTML='';}
+ }
+},true);
+setInterval(function(){
+ var g=document.getElementById('gsBox');
+ if(g&&g.placeholder.indexOf('পুরো অ্যাপে')<0)g.placeholder='🔍 পুরো অ্যাপে খুঁজুন… গাছ, প্রাণী, গ্রহ, নদী, পাহাড়';
+ var p=document.getElementById('plantSearch');
+ if(p&&p.placeholder.indexOf('শুধু গাছ')<0)p.placeholder='🔍 শুধু গাছ খুঁজুন… যেমন: গোলাপ, আম, তুলসী';
+},600);
+})();
+</script>
+<style>
+body.searching #plantPage.open main{display:block!important}
+body.searching #plantPage.open #dash,body.searching #plantPage.open #cats,body.searching #plantPage.open #alpha{display:none!important}
+</style>
+<script>
+(function(){
+var t=null;
+document.addEventListener('input',function(e){
+ if(e.target.id!=='plantSearch')return;
+ e.stopImmediatePropagation();e.stopPropagation();
+ clearTimeout(t);
+ var v=e.target.value;
+ t=setTimeout(function(){
+  var q=document.getElementById('q');if(q)q.value=v;
+  if(v.trim())document.body.classList.add('searching');else document.body.classList.remove('searching');
+  if(typeof render==='function')render();
+ },220);
+},true);
+})();
+</script>
+<style>
+body.searching #plantPage.open #photoBar,body.searching #plantPage.open #phStat,body.searching #plantPage.open #more{display:none!important}
+</style>
+<script>
+(function(){
+var t=null;
+function bn(n){return String(n).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];});}
+window.addEventListener('input',function(e){
+ if(!e.target||e.target.id!=='plantSearch')return;
+ e.stopPropagation();
+ clearTimeout(t);
+ var v=e.target.value.trim();
+ t=setTimeout(function(){
+  if(!v){document.body.classList.remove('searching');var qq=document.getElementById('q');if(qq)qq.value='';return;}
+  document.body.classList.add('searching');
+  var qq=document.getElementById('q');if(qq)qq.value=v;
+  var q=v.toLowerCase();
+  var res=(typeof P!=='undefined'?P:[]).filter(function(p){
+    return (p.bn&&p.bn.includes(v))||(p.en&&p.en.toLowerCase().includes(q))||(p.sci&&p.sci.toLowerCase().includes(q));
+  });
+  res.sort(function(a,b){
+    function sc(p){return p.bn===v?0:(p.bn&&p.bn.startsWith(v)?1:2);}
+    return sc(a)-sc(b);
+  });
+  var c=document.getElementById('count');
+  if(c)c.textContent=bn(res.length)+'টি ফলাফল';
+  var list=document.getElementById('list');
+  if(list){
+    list.style.display='block';
+    list.innerHTML=res.slice(0,30).map(function(p,i){
+      var img='';try{img=plantSVG(p);}catch(err){}
+      var k='';try{k=key(p);}catch(err){}
+      return '<div class="row" data-k="'+k+'">'+img+'<div class="bd"><b>'+bn(i+1)+'. '+(p.bn||p.en)+'</b><span class="en" style="display:block">'+(p.en||'')+'</span><i>'+(p.sci||'')+'</i><span class="tag">'+(p.cats?p.cats.join(', '):'')+'</span></div></div>';
+    }).join('')||'<div class="empty">পাওয়া যায়নি</div>';
+  }
+ },180);
+},true);
+})();
+</script>
 </body></html>
