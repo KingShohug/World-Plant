@@ -9531,7 +9531,6 @@ body.catview #list,body.catview #plantPage.open #list{display:none!important}
 body.catview #catlist{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 </style>
 
-
 <style>#moreSolarBox{order:10!important}#moreContinentBox{order:11!important}#moreMount2Box{order:12!important}#moreOceanBox{order:13!important}#moreGsHubBox{order:14!important}#moreConstBox{order:15!important}#constPage{z-index:999!important}</style><style>
 #constPage{position:fixed;inset:0;z-index:69;background:linear-gradient(180deg,#062d1e,#04150e);color:#fff;overflow:auto;padding:14px 14px 120px;display:none}
 #constPage.open{display:block}
@@ -9582,45 +9581,104 @@ document.getElementById('constBack').onclick=function(){page.classList.remove('o
 document.querySelectorAll('#bottomNav .bn-item').forEach(function(b){b.addEventListener('click',function(){page.classList.remove('open')},true)});
 })();
 </script>
+
 <style>
 .cn-tabs{display:flex;gap:8px;overflow:auto;padding:10px 2px}.cn-tabs button{flex:0 0 auto;border:1px solid rgba(255,210,63,.5);background:#0a3d2a;color:#fff;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer}.cn-tabs button.on{background:#ffd23f;color:#123}
 .cn-panel{display:none}.cn-panel.on{display:block}
+.cn-namegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.cn-namecard{background:#0a3d2a;border:1px solid rgba(255,210,63,.35);border-radius:18px;padding:16px 8px;text-align:center;color:#fff;font:inherit;cursor:pointer}
+.cn-namecard .ic{font-size:34px;display:block}.cn-namecard b{color:#ffd23f;display:block;margin:6px 0 4px;font-size:15px;line-height:1.4}
+.cn-namecard small{opacity:.85}.cn-namecard .rm{display:block;margin-top:8px;font-size:12.5px;line-height:1.6;opacity:.95}
 .cn-opt{display:block;width:100%;text-align:left;margin:8px 0;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:#0a3d2a;color:#fff;font:inherit;cursor:pointer}
 .cn-flash{background:linear-gradient(135deg,#0e7c66,#083b2a);border:1px solid rgba(255,210,63,.55);border-radius:20px;padding:28px 18px;text-align:center;font-size:19px;line-height:1.9;cursor:pointer;min-height:150px}
+.cn-detbtn,.cn-learnbtn{margin:10px 6px 0 0;border:0;background:#ffd23f;color:#123;border-radius:999px;padding:8px 16px;font:inherit;font-weight:800;cursor:pointer}
+.cn-learnbtn{background:#14532d;color:#fff;border:1px solid rgba(255,255,255,.3)}.cn-learnbtn.done{background:#15803d}
+.cn-det{display:none;margin-top:10px;background:rgba(0,0,0,.25);border:1px solid rgba(255,210,63,.4);border-radius:14px;padding:12px 14px;line-height:1.8}
+.cn-det.on{display:block}
+.cn-prog{height:12px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden;margin:8px 0}
+.cn-prog i{display:block;height:100%;background:#ffd23f;width:0}
 </style>
 <script>
-/* সংবিধান উন্নত: ছন্দের বই, কুইজ, ফ্ল্যাশকার্ড */
+/* সংবিধান নামকার্ড + ছন্দে শেখা */
 (function(){
 var CH={"1": "এক নম্বরে প্রজাতন্ত্র, দেশটা একক স্বাধীন,\nসার্বভৌম গণতন্ত্র, জনগণই মালিক চিরদিন।", "2": "দুই নম্বরে সীমানা, একাত্তরের মানচিত্র,\nআইনে বদল হতে পারে, তবু দেশটা পবিত্র।", "2ক": "দুই-কতে রাষ্ট্রধর্ম ইসলাম, সবার সমান মান,\nহিন্দু-বৌদ্ধ-খ্রিস্টান পাবে সমান সম্মান।", "3": "তিন নম্বরে রাষ্ট্রভাষা, বাংলা মোদের প্রাণ,\nমায়ের ভাষায় কথা বলি, এটাই মোদের গান।", "4": "চার নম্বরে সঙ্গীত-পতাকা, সোনার বাংলা গাই,\nসবুজ মাঠে লাল সূর্য, শাপলা প্রতীক পাই।", "5": "পাঁচ নম্বরে রাজধানী, ঢাকা শহর নাম,\nবুড়িগঙ্গার তীরে গড়া, সবার প্রিয় ধাম।", "6": "ছয় নম্বরে নাগরিকত্ব, পরিচয় বাংলাদেশী,\nযেখানেই যাই বিশ্বজুড়ে, এই নামেই খুশি।", "7": "সাত নম্বরে সংবিধান সবার ওপরে রাজা,\nজনগণই ক্ষমতার মালিক, নয় কেউ প্রজা।", "7ক": "সাত-কতে জোর করে উল্টালে সংবিধান,\nরাষ্ট্রদ্রোহের অপরাধ, শাস্তি হবে মহান।", "7খ": "সাত-খতে মূল কাঠামো বদলানো যাবে না,\nযতই আসুক সংশোধন, ভিত্তি নড়বে না।", "8": "আট নম্বরে চার মূলনীতি, পথ দেখায় দেশে,\nজাতীয়তাবাদ-সমাজতন্ত্র গণতন্ত্রের বেশে।", "9": "নয় নম্বরে জাতীয়তাবাদ, বাঙালির ঐক্য,\nভাষা-সংস্কৃতির বন্ধনে আমরা এক বাক্য।", "10": "দশ নম্বরে সমাজতন্ত্র, শোষণ হবে শেষ,\nন্যায়ের সমাজ গড়ব মোরা, সুখী হবে দেশ।", "11": "এগারোতে গণতন্ত্র, মানবাধিকার সাথে,\nজনগণের শাসন চলবে নির্বাচনের হাতে।", "12": "বারোতে ধর্মনিরপেক্ষতা, ধর্ম যার যার,\nরাষ্ট্র দেবে না পক্ষ, সমান অধিকার সবার।", "13": "তেরোতে মালিকানা তিন, রাষ্ট্র-সমবায়-ব্যক্তি,\nজনস্বার্থে রাষ্ট্রীয়টাই পাবে বেশি শক্তি।", "14": "চৌদ্দতে কৃষক-শ্রমিক মুক্তি পাবে শোষণে,\nপিছিয়ে পড়া মানুষ উঠবে সম্মানের আসনে।", "15": "পনেরোতে মৌলিক চাহিদা, খাদ্য-বস্ত্র-বাসা,\nশিক্ষা-চিকিৎসা পাবে সবাই, এটাই মোদের আশা।", "16": "ষোলোতে গ্রাম উন্নয়ন, বিদ্যুৎ-রাস্তা-সেচ,\nগ্রাম-শহরের ফারাক কমবে, এগিয়ে যাবে দেশ।", "17": "সতেরোতে ফ্রি শিক্ষা, বাধ্যতামূলক সবার,\nনিরক্ষরতা দূর হবে, খুলবে জ্ঞানের দ্বার।", "18": "আঠারোতে জনস্বাস্থ্য, পুষ্টি পাবে প্রাণ,\nমাদক-জুয়া রোধ হবে, বাঁচবে যুবসমাজের মান।", "18ক": "আঠারো-কতে পরিবেশ, বন-প্রাণী রক্ষা,\nসবুজ দেশটা বাঁচিয়ে রাখা মোদেরই শিক্ষা।", "19": "ঊনিশে সুযোগ সমতা, নারী-পুরুষ সমান,\nরাষ্ট্রীয় কাজে নারীর অংশ, বাড়বে দেশের মান।", "20": "বিশ নম্বরে কর্মই ধর্ম, কাজে আছে মান,\nসাধ্য মতো দেবে সবাই, কাজ মতো পাবে দান।", "21": "একুশে নাগরিক কর্তব্য, আইন মানতে হবে,\nসরকারি লোক জনসেবক, সেবা দেবে সবে।", "22": "বাইশে বিচার পৃথক, নির্বাহী থেকে দূর,\nস্বাধীন বিচার পেলেই ন্যায়ের বাজবে সুর।", "23": "তেইশে জাতীয় সংস্কৃতি, ভাষা-সাহিত্য লালন,\nঐতিহ্য মোদের গর্ব, করব তার পালন।", "23ক": "তেইশ-কতে ক্ষুদ্র জাতি, সংস্কৃতি তাদের,\nনৃগোষ্ঠীর ঐতিহ্য রক্ষা দায়িত্ব রাষ্ট্রের।", "24": "চব্বিশে স্মৃতিনিদর্শন, ঐতিহ্য সংরক্ষণ,\nইতিহাসের চিহ্নগুলো রাখব যত্নে মন।", "25": "পঁচিশে বিশ্বশান্তি, হস্তক্ষেপ নয় কারো,\nশান্তিপূর্ণ মীমাংসায় বন্ধুত্ব বাড়ো আরো।", "26": "ছাব্বিশে অসঙ্গত আইন বাতিল হয়ে যাবে,\nঅধিকার কেড়ে নেওয়া আইন টিকবে না ভবে।", "27": "সাতাশে আইনের চোখে সবাই সমান ভাই,\nধনী-গরিব ভেদাভেদের কোনো জায়গা নাই।", "28": "আটাশে বৈষম্য নিষেধ, ধর্ম-জাতি-লিঙ্গে,\nনারী-শিশুর বিশেষ সুবিধা চলবে নিজ ঢঙে।", "29": "ঊনত্রিশে সরকারি চাকরি, সমান সুযোগ সবার,\nযোগ্যতাই হবে মাপকাঠি, খুলবে সবার দ্বার।", "30": "ত্রিশে বিদেশি খেতাব অনুমতি ছাড়া নয়,\nরাষ্ট্রপতির অনুমতি নিলে তবেই তা হয়।", "31": "একত্রিশে আইনের আশ্রয়, সবার অধিকার,\nআইন ছাড়া ক্ষতি করলে হবে প্রতিকার।", "32": "বত্রিশে জীবন-স্বাধীনতা কেড়ে নেওয়া নয়,\nআইন অনুযায়ী ছাড়া এটা কখনো না হয়।", "33": "তেত্রিশে গ্রেপ্তার হলে কারণ জানতে পাবে,\nচব্বিশ ঘণ্টায় ম্যাজিস্ট্রেটের কাছে যেতে হবে।", "34": "চৌত্রিশে জবরদস্তি শ্রম সম্পূর্ণ নিষেধ,\nদাসত্বের দিন শেষ, মানুষ পাবে মুক্তির মেধ।", "35": "পঁয়ত্রিশে এক অপরাধে দুই বিচার নয়,\nনির্যাতন-নিষ্ঠুর শাস্তি কখনো না হয়।", "36": "ছত্রিশে চলাফেরা, যেখানে খুশি যাও,\nবসবাসের স্বাধীনতা, নিজের ঠিকানা পাও।", "37": "সাঁইত্রিশে সমাবেশ, শান্তিপূর্ণ সভা,\nনিরস্ত্র হয়ে মিললে সবাই, নেই কোনো বাধা।", "38": "আটত্রিশে সংগঠন, সমিতি গড়তে পারো,\nদেশের ঐক্য নষ্ট হলে চলবে না আরো।", "39": "ঊনচল্লিশে বাকস্বাধীনতা, মত প্রকাশের গান,\nসংবাদপত্র মুক্ত থাকবে, এটাই দেশের প্রাণ।", "40": "চল্লিশে পেশার স্বাধীনতা, বৈধ কাজ বাছো,\nযোগ্যতা থাকলে নিজের মতো জীবনটা গড়ো।", "41": "একচল্লিশে ধর্ম পালন, প্রচারও করা যায়,\nজোর করে অন্য ধর্ম শেখানো না যায়।", "42": "বিয়াল্লিশে সম্পত্তি তোমার, কেড়ে নেওয়া নয়,\nআইন ছাড়া বাজেয়াপ্ত কখনো না হয়।", "43": "তেতাল্লিশে ঘর ও ফোনের গোপনীয়তা রক্ষা,\nবিনা অনুমতিতে ঢোকা নয়, এটাই মোদের শিক্ষা।", "44": "চুয়াল্লিশে অধিকার গেলে হাইকোর্টে রিট,\nন্যায় পেতে দরজা খোলা, মনে রেখো ঠিক।", "45": "পঁয়তাল্লিশে শৃঙ্খলাবাহিনীর অধিকার সীমিত,\nশৃঙ্খলা রাখতে আইনে তা হতে পারে খর্বিত।", "46": "ছেচল্লিশে দায়মুক্তি সংসদ দিতে পারে,\nবিশেষ কাজের জন্য আইন করে তারে।", "47": "সাতচল্লিশে ভূমি সংস্কার আইন রক্ষিত রয়,\nঅধিকারের সঙ্গে বাঁধলেও বাতিল না হয়।", "47ক": "সাতচল্লিশ-কতে যুদ্ধাপরাধীর বিচার,\nকিছু অধিকার পাবে না তারা, এটাই সরকার।", "48": "আটচল্লিশে রাষ্ট্রপতি, রাষ্ট্রপ্রধান তিনি,\nসংসদের ভোটে নির্বাচিত, সবার ঊর্ধ্বে যিনি।", "49": "ঊনপঞ্চাশে ক্ষমা প্রদর্শন, দণ্ড মওকুফ হয়,\nরাষ্ট্রপতির এই ক্ষমতা দয়ার পরিচয়।", "50": "পঞ্চাশে রাষ্ট্রপতির মেয়াদ পাঁচটি বছর,\nদুই মেয়াদের বেশি নয়, মনে রেখো খবর।", "51": "একান্নতে রাষ্ট্রপতির মামলা চলবে না,\nপদে থাকতে গ্রেপ্তারি পরোয়ানা হবে না।", "52": "বাহান্নতে অভিশংসন, সংসদ সরাতে পারে,\nদুই-তৃতীয়াংশ ভোট লাগবে অপসারণের তরে।", "53": "তিপ্পান্নতে অসামর্থ্যে অপসারণ হয়,\nশরীর-মনের অক্ষমতায় তদন্তে তা কয়।", "54": "চুয়ান্নতে স্পিকার হবেন ভারপ্রাপ্ত প্রধান,\nরাষ্ট্রপতি না থাকলে তিনিই সামলান।", "55": "পঞ্চান্নতে মন্ত্রিসভা, প্রধানমন্ত্রী নেতা,\nনির্বাহী ক্ষমতা তাঁর হাতে, সংসদে দায় সেথা।", "56": "ছাপ্পান্নতে মন্ত্রী নিয়োগ পরামর্শে হয়,\nপ্রধানমন্ত্রী আস্থাভাজন, এটাই নিয়ম কয়।", "57": "সাতান্নতে আস্থা হারালে প্রধানমন্ত্রী শেষ,\nপদত্যাগ করলেও পদ শূন্য, জানো এই বিশেষ।", "58": "আটান্নতে অন্য মন্ত্রী সরানো যায় সহজে,\nপ্রধানমন্ত্রীর পরামর্শেই রাষ্ট্রপতি বোঝে।", "59": "ঊনষাটে স্থানীয় শাসন নির্বাচিত হবে,\nএলাকার কাজ এলাকার লোক নিজেরাই করবে সবে।", "60": "ষাট নম্বরে স্থানীয় প্রতিষ্ঠান কর তুলতে পারে,\nবাজেট-তহবিলের ক্ষমতা আইনে দেওয়া তারে।", "61": "একষট্টিতে সর্বাধিনায়ক রাষ্ট্রপতি হন,\nপ্রতিরক্ষা বাহিনীর প্রধান, আইন মেনে চলন।", "62": "বাষট্টিতে সেনাবাহিনীতে ভর্তির নিয়ম,\nসংসদের আইনে হবে শৃঙ্খলার কায়েম।", "63": "তেষট্টিতে যুদ্ধ ঘোষণা সংসদ ছাড়া নয়,\nসম্মতি না পেলে যুদ্ধে যাওয়া না হয়।", "64": "চৌষট্টিতে অ্যাটর্নি জেনারেল আইনের প্রধান,\nসরকারের পক্ষে তিনি লড়েন আদালত-ময়দান।", "65": "পঁয়ষট্টিতে সংসদ গঠন, তিনশো আসন মূল,\nনারীর পঞ্চাশ মিলে সাড়ে তিনশো কুল।", "66": "ছেষট্টিতে সদস্য হতে বয়স পঁচিশ চাই,\nঋণখেলাপি-দেউলিয়া হলে সুযোগ নাই।", "67": "সাতষট্টিতে আসন শূন্য পদত্যাগে হয়,\nনব্বই দিন অনুপস্থিতিতেও একই কথা কয়।", "68": "আটষট্টিতে সদস্যদের বেতন-ভাতা আইনে,\nবিশেষ অধিকারও ঠিক হবে সেই বিধানে।", "69": "ঊনসত্তরে শপথ ছাড়া বসলে জরিমানা,\nআগে শপথ, পরে আসন, এটাই জানা।", "70": "সত্তরে দল বদলালে আসন যাবে চলে,\nবিপক্ষে ভোট দিলেও একই ফল মেলে।", "71": "একাত্তরে দুই আসনে থাকা যাবে না,\nএকটা রেখে বাকিগুলো ছাড়তে হবে, জানা।", "72": "বাহাত্তরে অধিবেশনে ষাট দিনের ফাঁক নয়,\nরাষ্ট্রপতি ডাকেন-ভাঙেন, এটাই নিয়ম হয়।", "73": "তিয়াত্তরে রাষ্ট্রপতির ভাষণ অধিবেশনে,\nবছরের প্রথম সভায় শুনবে সবাই মনে।", "74": "চুয়াত্তরে স্পিকার-ডেপুটি সংসদ চালান,\nসদস্যদের ভোটে তাঁরা আসনটা পান।", "75": "পঁচাত্তরে কোরাম ষাট, না হলে সভা থামে,\nকার্যপ্রণালী নিজেরাই গড়ে সংসদের নামে।", "76": "ছিয়াত্তরে স্থায়ী কমিটি বিষয় ধরে কাজ,\nসরকারের ব্যয়-প্রশাসনে নজর রাখে আজ।", "77": "সাতাত্তরে ন্যায়পাল অভিযোগ শুনবেন,\nসরকারি দপ্তরের ভুল তদন্তে ধরবেন।", "78": "আটাত্তরে সংসদে বলায় মামলা হবে না,\nসদস্যের বাকস্বাধীনতা কেউ কাড়বে না।", "79": "ঊনআশিতে সংসদ সচিবালয় নিজস্ব হবে,\nকর্মচারী নিয়োগের নিয়ম সংসদই করবে সবে।", "80": "আশি নম্বরে বিল পাসে রাষ্ট্রপতির সই,\nপনেরো দিনে ফেরত দিলে আবার পাসই জয়।", "81": "একাশিতে অর্থ বিল ফেরত পাঠানো নয়,\nকর-ব্যয়ের বিলে সম্মতি দিতেই হয়।", "82": "বিরাশিতে অর্থের বিলে সুপারিশ লাগে,\nরাষ্ট্রপতির অনুমতি ছাড়া আসবে না আগে।", "83": "তিরাশিতে আইন ছাড়া কর তোলা নয়,\nসংসদের আইনেই শুধু কর আদায় হয়।", "84": "চুরাশিতে সংযুক্ত তহবিল সব টাকার ঘর,\nরাজস্ব-ঋণ জমা সেথা, ব্যয়ও তার পর।", "85": "পঁচাশিতে সরকারি অর্থ আইন মেনে ব্যয়,\nতহবিল থেকে তোলারও একই নিয়ম হয়।", "86": "ছিয়াশিতে কর্তৃপক্ষের টাকা হিসাবে জমা,\nসরকারি হিসাবে রাখা, নেই কোনো ক্ষমা।", "87": "সাতাশিতে বাজেট পেশ বার্ষিক বিবৃতি,\nআয়-ব্যয়ের হিসাব শুনে সংসদ দেয় স্বীকৃতি।", "88": "আটাশিতে দায়যুক্ত ব্যয় ভোট ছাড়াই যায়,\nরাষ্ট্রপতি-বিচারকের বেতন সরাসরি পায়।", "89": "ঊননব্বইতে বাজেটে ভোট মঞ্জুরির দাবি,\nসংসদ কমাতে পারে, এটাই তার চাবি।", "90": "নব্বইতে নির্দিষ্টকরণ আইন পাস হতে হবে,\nতবেই তহবিলের টাকা তোলা যাবে সবে।", "91": "একানব্বইতে সম্পূরক বাজেট বাড়তি টাকার,\nবছরের মাঝে লাগলে আসে দাবি আবার।", "92": "বিরানব্বইতে অগ্রিম বরাদ্দ হিসাবের ভোটে,\nবাজেট পাসের আগেই টাকা মেলে মোটে।", "92ক": "বিরানব্বই-ক বিলুপ্ত, কিছুই নেই তাতে,\nফাঁকা অনুচ্ছেদ শুধু রয়ে গেছে খাতাতে।", "93": "তিরানব্বইতে অধ্যাদেশ জরুরি আইন হয়,\nসংসদ না বসলে রাষ্ট্রপতি দেন, পরে অনুমোদন চায়।", "94": "চুরানব্বইতে সুপ্রিম কোর্ট, দুই বিভাগ তার,\nআপীল আর হাইকোর্ট, ন্যায়ের দুই দ্বার।", "95": "পঁচানব্বইতে বিচারক নিয়োগ পরামর্শে হয়,\nপ্রধান বিচারপতির মতামত এখানে বড় কয়।", "96": "ছিয়ানব্বইতে বিচারকের বয়স সাতষট্টি শেষ,\nঅসদাচরণে কাউন্সিল তদন্তে দেয় নির্দেশ।", "97": "সাতানব্বইতে অস্থায়ী প্রধান জ্যেষ্ঠ বিচারক,\nপ্রধান না থাকলে তিনিই হন পরিচালক।", "98": "আটানব্বইতে অতিরিক্ত বিচারক দুই বছর,\nকাজের চাপ বাড়লে নিয়োগ, এটাই খবর।", "99": "নিরানব্বইতে অবসরে ওকালতি নয়,\nসুপ্রিম কোর্টের বিচারকের এই বাধা রয়।", "100": "একশোতে সুপ্রিম কোর্টের আসন ঢাকায়,\nঅন্য জায়গায় বসতে পারে অনুমতি পায়।", "101": "একশো একে হাইকোর্টের এখতিয়ার জানা,\nমূল-আপীল সব মামলায় তারই সীমানা।", "102": "একশো দুইয়ে রিট আবেদন অধিকার রক্ষায়,\nহাইকোর্টের আদেশে ন্যায় ফিরে পায়।", "103": "একশো তিনে আপীল বিভাগে আপীল করা যায়,\nসংবিধানের প্রশ্ন থাকলে অবশ্যই তা হয়।", "104": "একশো চারে পূর্ণ ন্যায়ে নির্দেশ দিতে পারে,\nআপীল বিভাগের ক্ষমতা সবার উপরে।", "105": "একশো পাঁচে নিজের রায় আবার দেখা যায়,\nপুনর্বিবেচনার ক্ষমতা আপীল বিভাগ পায়।", "106": "একশো ছয়ে উপদেষ্টা মত রাষ্ট্রপতি চাইলে,\nসুপ্রিম কোর্ট মতামত দেয় প্রশ্নটা পাইলে।", "107": "একশো সাতে আদালতের বিধি নিজেরাই গড়ে,\nরাষ্ট্রপতির অনুমোদনে তা কার্যকর পড়ে।", "108": "একশো আটে কোর্ট অব রেকর্ড অবমাননার শাস্তি,\nনিজের মর্যাদা রক্ষায় এই ক্ষমতা খাঁটি।", "109": "একশো নয়ে অধস্তন আদালত তত্ত্বাবধানে,\nহাইকোর্টের নজরদারি চলে সবখানে।", "110": "একশো দশে মামলা স্থানান্তর হাইকোর্টে আনা,\nসংবিধানের প্রশ্ন থাকলে এটাই ঠিকানা।", "111": "একশো এগারোতে রায় মানা বাধ্যতামূলক,\nআপীলের রায় সব আদালতে হবে কার্যকর।", "112": "একশো বারোতে সবাই দেবে সহায়তা,\nসুপ্রিম কোর্টের কাজে এটাই বার্তা।", "113": "একশো তেরোতে কোর্টের কর্মচারী নিজ নিয়মে,\nপ্রধান বিচারপতির বিধিতেই চলে ক্রমে।", "114": "একশো চৌদ্দতে অধস্তন আদালত জেলায়,\nআইন দিয়ে গড়া হবে সারা বাংলায়।", "115": "একশো পনেরোতে বিচারক নিয়োগ সুপারিশে,\nজুডিসিয়াল কমিশনের মতামতই বিশেষে।", "116": "একশো ষোলোতে নিয়ন্ত্রণ রাষ্ট্রপতির হাতে,\nসুপ্রিম কোর্টের পরামর্শ নিতে হবে সাথে।", "116ক": "একশো ষোলো-কতে বিচারক স্বাধীন বিচারে,\nম্যাজিস্ট্রেটও মুক্ত থাকবেন নিজের কাজের ধারে।", "117": "একশো সতেরোতে ট্রাইব্যুনাল চাকরির বিরোধে,\nপ্রশাসনিক মামলা মিটবে নিজস্ব বোধে।", "118": "একশো আঠারোতে নির্বাচন কমিশন গঠন,\nপ্রধানসহ পাঁচজন, পাঁচ বছর মেয়াদ মন।", "119": "একশো ঊনিশে কমিশনের দায়িত্ব নির্বাচন,\nভোটার তালিকা-সীমানা, সবই তাদের মন।", "120": "একশো বিশে কমিশনের নিজ কর্মচারী রয়,\nআইন অনুযায়ী নিয়োগ, এটাই নিয়ম হয়।", "121": "একশো একুশে এক এলাকা এক তালিকা হবে,\nধর্ম-লিঙ্গে আলাদা তালিকা চলবে না সবে।", "122": "একশো বাইশে ভোটার হতে আঠারো বছর,\nনাগরিক হয়ে এলাকায় থাকলেই খবর।", "123": "একশো তেইশে নির্বাচন নব্বই দিনের মাঝে,\nমেয়াদ শেষের আগেই ভোট হবে সাজে।", "124": "একশো চব্বিশে নির্বাচনী আইন সংসদ করে,\nসীমানা-তালিকার বিধান সেই আইনেই পড়ে।", "125": "একশো পঁচিশে নির্বাচনী আইনে চ্যালেঞ্জ নয়,\nআদালতে প্রশ্ন তোলা সীমিতই রয়।", "126": "একশো ছাব্বিশে সরকার দেবে সহায়তা,\nকমিশনের কাজে এটাই সবার বার্তা।", "127": "একশো সাতাশে CAG পদ রাষ্ট্রপতি দেন,\nমহা হিসাব-নিরীক্ষক তিনি, হিসাব দেখেন।", "128": "একশো আটাশে হিসাব নিরীক্ষা তাঁরই কাজ,\nসব দপ্তরের হিসাব দেখেন, রিপোর্ট দেন আজ।", "129": "একশো ঊনত্রিশে মেয়াদ পাঁচ বছর নয়তো পঁয়ষট্টি,\nযেটা আগে আসে, সেটাই শেষের ঘণ্টি।", "130": "একশো ত্রিশে অস্থায়ী CAG ভারপ্রাপ্ত হন,\nপদ খালি থাকলে রাষ্ট্রপতি দেন মন।", "131": "একশো একত্রিশে হিসাবের আকার পরামর্শে ঠিক,\nCAG-এর মত নিয়ে রাষ্ট্রপতি দেন দিক।", "132": "একশো বত্রিশে রিপোর্ট যাবে সংসদে পেশ,\nরাষ্ট্রপতির মাধ্যমে, এটাই নির্দেশ।", "133": "একশো তেত্রিশে চাকরির শর্ত আইনে ঠিক,\nনিয়োগের নিয়মও সেই পথেই দিক।", "134": "একশো চৌত্রিশে চাকরি নির্ধারিত বয়স তক,\nরাষ্ট্রপতির সন্তুষ্টিতেই থাকে সেই হক।", "135": "একশো পঁয়ত্রিশে বরখাস্তে সুযোগ পাবে শুনানি,\nনিচের কর্তৃপক্ষ সরাতে পারবে না, জানি।", "136": "একশো ছত্রিশে পুনর্গঠন রাষ্ট্রপতি করেন,\nনতুন বিভাগ-পদ গড়েন, পুরনোও ভাঙেন।", "137": "একশো সাঁইত্রিশে PSC প্রতিষ্ঠা হবে,\nকর্ম কমিশন এক বা বেশি, আইনে কবে।", "138": "একশো আটত্রিশে PSC সদস্য রাষ্ট্রপতি দেন,\nঅর্ধেকের বিশ বছর চাকরির অভিজ্ঞতা চেন।", "139": "একশো ঊনচল্লিশে মেয়াদ পাঁচ বা পঁয়ষট্টি,\nশেষ হলে সরকারি চাকরি আর নয় খাঁটি।", "140": "একশো চল্লিশে PSC পরীক্ষা নেয় চাকরির,\nযোগ্যতা যাচাই করে পরামর্শ দেয় স্থির।", "141": "একশো একচল্লিশে বার্ষিক রিপোর্ট যাবে,\nরাষ্ট্রপতি হয়ে সংসদে পেশ হবে।", "141ক": "একশো একচল্লিশ-কতে জরুরি অবস্থা ঘোষণা,\nএকশো বিশ দিন মেয়াদ, সংসদের অনুমোদনা।", "141খ": "একশো একচল্লিশ-খতে কিছু অধিকার থামে,\nজরুরি অবস্থায় আইনে সীমা নামে।", "141গ": "একশো একচল্লিশ-গতে রিটও স্থগিত হয়,\nআদালতে যাওয়ার অধিকার বন্ধ রয়।", "142": "একশো বিয়াল্লিশে সংশোধন দুই-তৃতীয়াংশে,\nমোট সদস্যের ভোট লাগবে বদলের অংশে।", "143": "একশো তেতাল্লিশে রাষ্ট্রের সম্পত্তি খনি-সমুদ্র,\nমহীসোপান-আকাশসীমা সবই রাষ্ট্রের মুদ্র।", "144": "একশো চুয়াল্লিশে নির্বাহী কর্তৃত্ব সম্পত্তিতে,\nব্যবসা-বাণিজ্যেও চলবে আইনের রীতিতে।", "145": "একশো পঁয়তাল্লিশে চুক্তি রাষ্ট্রপতির নামে,\nসব দলিল সম্পাদিত হবে সেই ধামে।", "145ক": "একশো পঁয়তাল্লিশ-কতে আন্তর্জাতিক চুক্তি,\nসংসদে পেশ করতে হবে, এটাই যুক্তি।", "146": "একশো ছেচল্লিশে মামলা বাংলাদেশের নামে,\nসরকারের পক্ষ-বিপক্ষ একই ধামে।", "147": "একশো সাতচল্লিশে পারিশ্রমিক আইনে ঠিক,\nমেয়াদকালে কমানো যাবে না, এটাই দিক।", "148": "একশো আটচল্লিশে শপথ তৃতীয় তফসিলে,\nরাষ্ট্রপতি-মন্ত্রী-বিচারক সবাই মিলে।", "149": "একশো ঊনপঞ্চাশে পুরনো আইন চলবে,\nসংবিধানের সঙ্গে মিলিয়ে তা রবে।", "150": "একশো পঞ্চাশে ক্রান্তিকালীন চতুর্থ তফসিল,\nঅস্থায়ী বিধান চলবে সেই অনুযায়ী মিল।", "151": "একশো একান্নতে অস্থায়ী আদেশ বাতিল,\nরহিতকরণ হয়ে গেছে, নেই আর জটিল।", "152": "একশো বাহান্নতে শব্দের সংজ্ঞা দেওয়া,\nনাগরিক-আইন-আদালত মানে বুঝে নেওয়া।", "153": "একশো তিপ্পান্নতে প্রবর্তন ষোলোই ডিসেম্বর,\nবাংলা পাঠই নির্ভরযোগ্য, মনে রেখো খবর।"};
+var PR=[["🏠","প্রজাতন্ত্র","১–৭খ","ঘর দিয়ে শুরু দেশের কথা,\nএক থেকে সাতে প্রজাতন্ত্র গাঁথা।"],
+["🧭","রাষ্ট্র পরিচালনার মূলনীতি","৮–২৫","কম্পাস দেখায় পথের দিশা,\nআট থেকে পঁচিশ মূলনীতির নিশা।"],
+["🛡️","মৌলিক অধিকার","২৬–৪৭ক","ঢাল হাতে নাগরিক বাঁচে,\nছাব্বিশ থেকে অধিকার আছে।"],
+["👑","নির্বাহী বিভাগ","৪৮–৬৪","মুকুট মাথায় রাষ্ট্রপতি,\nপ্রধানমন্ত্রী চালান গতি।"],
+["🏛️","সংসদ","৬৫–৯৩","কারখানায় আইন গড়ে,\nপঁয়ষট্টি থেকে সংসদ পড়ে।"],
+["⚖️","বিচার বিভাগ","৯৪–১১৭","দাঁড়িপাল্লায় ন্যায়ের ওজন,\nচুরানব্বই থেকে বিচার ভবন।"],
+["🗳️","নির্বাচন","১১৮–১২৬","ভোটবাক্সে জনতার রায়,\nএকশো আঠারো থেকে শুরু হয়।"],
+["🧮","মহা হিসাব-নিরীক্ষক","১২৭–১৩২","খাতায় হিসাব মিলিয়ে দেখে,\nএকশো সাতাশ থেকে লেখে।"],
+["👔","কর্মবিভাগ ও PSC","১৩৩–১৪১","চাকরির নিয়ম বাঁধা খাতায়,\nএকশো তেত্রিশ থেকে পাতায়।"],
+["🚨","জরুরি অবস্থা","১৪১ক–গ","লাল বাতি জ্বললে সাবধান,\nএকশো একচল্লিশে তার গান।"],
+["✏️","সংশোধন","১৪২","কলম দিয়ে বদল আনা,\nএকশো বিয়াল্লিশে জানা।"],
+["📦","বিবিধ","১৪৩–১৫৩","শেষ বাক্সে বাকি কথা,\nএকশো তেতাল্লিশে গাঁথা।"]];
 function bn(x){return String(x).replace(/[0-9]/g,function(d){return '০১২৩৪৫৬৭৮৯'[d]})}
 function en(x){return x.replace(/[০-৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d)})}
 function init(){
  var page=document.getElementById('constPage'),list=document.getElementById('cnList');
  if(!page||!list||document.getElementById('cnTabs'))return;
- var story=page.querySelector('.cn-story');
- if(story)story.innerHTML='🎵 <b>ছন্দে ছন্দে সংবিধান:</b><br>ঘর-কম্পাস-ঢাল-চালক, কারখানা আর দাঁড়ি,<br>ভোটবাক্স-খাতা-চাকরি, লাল বাতি তারই।<br>কলমে বদল, শেষ বাক্সে সব কথা সারি,<br>গেয়ে গেয়ে পড়লেই মনে থাকবে ভারি।';
- function cards(){return Array.prototype.slice.call(list.querySelectorAll('.cn-card'))}
- function data(){return cards().map(function(c){var n=en(c.querySelector('.cn-no').textContent.trim());
+ var cards0=Array.prototype.slice.call(list.querySelectorAll('.cn-card'));
+ if(cards0.length<100)return;
+ function data(){return Array.prototype.slice.call(list.querySelectorAll('.cn-card')).map(function(c){
+   var n=en(c.querySelector('.cn-no').textContent.trim());
    var t=c.querySelector('b').textContent.replace(/^অনুচ্ছেদ [^·]+· /,'');
    var p=c.querySelector('p')?c.querySelector('p').textContent:'';return{n:n,t:t,p:p}})}
- function rhyme(){cards().forEach(function(c){var n=en(c.querySelector('.cn-no').textContent.trim());
-   var m=c.querySelector('.cn-mn');if(m&&CH[n])m.innerHTML='🎵 '+CH[n].split('\n').join('<br>')})}
- rhyme();new MutationObserver(rhyme).observe(list,{childList:true});
  var ALL=data();
+ var learned=[];try{learned=JSON.parse(localStorage.getItem('cnLearned')||'[]')}catch(e){}
+ function rhymeCards(root){root.querySelectorAll('.cn-card').forEach(function(c){
+   var no=c.querySelector('.cn-no');if(!no)return;var n=en(no.textContent.trim());
+   var m=c.querySelector('.cn-mn');if(m&&CH[n])m.innerHTML='🎵 '+CH[n].split('\n').join('<br>');
+   if(c.dataset.det)return;c.dataset.det=1;var box=c.children[1];if(!box)return;
+   var title=box.querySelector('b')?box.querySelector('b').textContent:'';
+   var sum=box.querySelector('p')?box.querySelector('p').textContent:'';
+   var btn=document.createElement('button');btn.className='cn-detbtn';btn.textContent='📖 বিস্তারিত';
+   var det=document.createElement('div');det.className='cn-det';
+   det.innerHTML='<b>'+title+'</b><br>📌 <b>মূল কথা:</b> '+sum+'<br>🔍 <b>বিস্তারিত:</b> '+sum+' — ছন্দটা গেয়ে মনে রাখলেই এই অনুচ্ছেদটা মনে পড়বে।'+(CH[n]?'<br>🎵 '+CH[n].split('\n').join('<br>'):'');
+   btn.onclick=function(){det.classList.toggle('on');btn.textContent=det.classList.contains('on')?'📕 বন্ধ করুন':'📖 বিস্তারিত'};
+   var lb=document.createElement('button');lb.className='cn-learnbtn'+(learned.indexOf(n)>-1?' done':'');
+   lb.textContent=learned.indexOf(n)>-1?'✅ শিখেছি':'☐ শিখেছি';
+   lb.onclick=function(){var i=learned.indexOf(n);if(i>-1)learned.splice(i,1);else learned.push(n);
+     try{localStorage.setItem('cnLearned',JSON.stringify(learned))}catch(e){}
+     lb.classList.toggle('done',learned.indexOf(n)>-1);lb.textContent=learned.indexOf(n)>-1?'✅ শিখেছি':'☐ শিখেছি';prog()};
+   box.appendChild(btn);box.appendChild(lb);box.appendChild(det);})}
+ /* ওপরের অংশ: নামকার্ড */
+ var story=page.querySelector('.cn-story');
+ var top=document.createElement('div');top.id='cnTop';
+ var day=Math.floor(Date.now()/86400000)%ALL.length,today=ALL[day];
+ top.innerHTML='<div class="cn-story">🌅 <b>আজকের ছন্দ</b> · অনুচ্ছেদ '+bn(today.n)+' · '+today.t+'<br>🎵 '+(CH[today.n]||'').split('\n').join('<br>')+
+  '<div class="cn-prog"><i id="cnProgBar"></i></div><small id="cnProgTxt"></small></div>'+
+  '<h3 style="color:#ffd23f;margin:14px 0 4px">🧠 এক গল্পে পুরো সংবিধান</h3><small>নামকার্ডে চাপ দিলে সেই ভাগ খুলবে, ছন্দ গেয়ে মনে রাখুন</small>'+
+  '<div class="cn-namegrid">'+PR.map(function(p,i){
+    return '<button class="cn-namecard" data-part="'+i+'"><span class="ic">'+p[0]+'</span><b>'+p[1]+'</b><small>'+p[2]+'</small><span class="rm">🎵 '+p[3].split('\n').join('<br>')+'</span></button>'}).join('')+'</div>';
+ if(story){story.parentNode.insertBefore(top,story);story.remove()}
+ function prog(){var bar=document.getElementById('cnProgBar'),txt=document.getElementById('cnProgTxt');if(!bar)return;
+   var pc=Math.round(learned.length/ALL.length*100);bar.style.width=pc+'%';
+   txt.textContent='শিখেছেন '+bn(learned.length)+'/'+bn(ALL.length)+' অনুচ্ছেদ ('+bn(pc)+'%)'}
+ prog();
+ top.querySelectorAll('.cn-namecard').forEach(function(card){card.onclick=function(){
+   var chips=document.querySelectorAll('#cnChips button');var idx=+card.dataset.part;
+   /* chips: সব + ভাগগুলো; জরুরি/সংশোধন/বিবিধ একই শেষ ভাগে */
+   var chipIdx=Math.min(idx+1,chips.length-1);
+   if(chips[chipIdx])chips[chipIdx].click();
+   setTimeout(function(){list.scrollIntoView({behavior:'smooth'})},80)}});
+ /* ট্যাব */
  var tabs=document.createElement('div');tabs.className='cn-tabs';tabs.id='cnTabs';
- tabs.innerHTML='<button data-p="read" class="on">📖 পড়ুন</button><button data-p="book">🎵 ছন্দের বই</button><button data-p="quiz">❓ কুইজ</button><button data-p="flash">🃏 ফ্ল্যাশকার্ড</button><button data-p="imp">⭐ গুরুত্বপূর্ণ</button>';
- var hero=page.querySelector('.cn-hero');hero.parentNode.insertBefore(tabs,hero.nextSibling);
+ tabs.innerHTML='<button data-p="read" class="on">📖 পড়ুন</button><button data-p="book">🎵 ছন্দের বই</button><button data-p="quiz">🎯 কুইজ</button><button data-p="flash">🃏 ফ্ল্যাশকার্ড</button><button data-p="imp">⭐ গুরুত্বপূর্ণ</button>';
+ top.parentNode.insertBefore(tabs,top);
  var panels={};
  ['book','quiz','flash','imp'].forEach(function(k){var d=document.createElement('div');d.className='cn-panel';d.id='cnP-'+k;
    tabs.parentNode.insertBefore(d,tabs.nextSibling);panels[k]=d});
- panels.book.innerHTML='<div class="cn-story" style="text-align:center">🎵 <b>ছন্দের বই</b><br>একটানা গেয়ে গেয়ে পড়ুন</div>'+
+ panels.book.innerHTML='<div class="cn-story" style="text-align:center">🎵 <b>ছন্দের বই</b><br>একটানা গেয়ে গেয়ে পড়ুন, পুরো সংবিধান মনে গেঁথে যাবে</div>'+
+  PR.map(function(p){return '<div class="cn-part"><b>'+p[0]+' '+p[1]+'</b><small>'+p[2]+'</small></div><div class="cn-story">🎵 '+p[3].split('\n').join('<br>')+'</div>'}).join('')+
   ALL.map(function(a){return '<div class="cn-card"><div class="cn-no">'+bn(a.n)+'</div><div><b>'+a.t+'</b><div class="cn-mn">🎵 '+(CH[a.n]||'').split('\n').join('<br>')+'</div></div></div>'}).join('');
  var impN=['7','8','27','31','32','33','39','48','55','65','70','80','93','94','102','118','141ক','142'];
  panels.imp.innerHTML=ALL.filter(function(a){return impN.indexOf(a.n)>-1}).map(function(a){
   return '<div class="cn-card"><div class="cn-no">'+bn(a.n)+'</div><div><b>অনুচ্ছেদ '+bn(a.n)+' · '+a.t+'</b><p>'+a.p+'</p><div class="cn-mn">🎵 '+(CH[a.n]||'').split('\n').join('<br>')+'</div></div></div>'}).join('');
  var score=0,total=0;
- function quiz(){var a=ALL[Math.floor(Math.random()*ALL.length)];
-  var opts=[a];while(opts.length<4){var x=ALL[Math.floor(Math.random()*ALL.length)];if(opts.indexOf(x)<0)opts.push(x)}
+ function quiz(){var a=ALL[Math.floor(Math.random()*ALL.length)];var opts=[a];
+  while(opts.length<4){var x=ALL[Math.floor(Math.random()*ALL.length)];if(opts.indexOf(x)<0)opts.push(x)}
   opts.sort(function(){return Math.random()-.5});
   panels.quiz.innerHTML='<div class="cn-story">🎵 '+(CH[a.n]||'').split('\n').join('<br>')+'<br><b>এটা কোন অনুচ্ছেদ?</b> স্কোর: '+bn(score)+'/'+bn(total)+'</div>'+
    opts.map(function(o){return '<button class="cn-opt" data-n="'+o.n+'">অনুচ্ছেদ '+bn(o.n)+' · '+o.t+'</button>'}).join('');
@@ -9639,42 +9697,97 @@ function init(){
  tabs.onclick=function(e){var b=e.target.closest('button');if(!b)return;
   tabs.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});
   var k=b.dataset.p,read=(k==='read');
+  top.style.display=read?'':'none';
   ['cnQ','cnChips','cnList','cnSched'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=read?'':'none'});
   Object.keys(panels).forEach(function(x){panels[x].classList.toggle('on',x===k)});
   page.scrollTop=0};
+ rhymeCards(page);
+ new MutationObserver(function(){rhymeCards(page)}).observe(list,{childList:true});
 }
 init();setTimeout(init,800);setTimeout(init,2000);
 })();
 </script>
 
-<style>.cn-detbtn{margin-top:10px;border:0;background:#ffd23f;color:#123;border-radius:999px;padding:8px 16px;font:inherit;font-weight:800;cursor:pointer}
-.cn-det{display:none;margin-top:10px;background:rgba(0,0,0,.25);border:1px solid rgba(255,210,63,.4);border-radius:14px;padding:12px 14px;line-height:1.8}
-.cn-det.on{display:block}</style>
+<style>
+.cn-poem-ctl{position:sticky;top:0;z-index:5;background:#062e20;padding:10px;border-radius:16px;border:1px solid rgba(255,210,63,.4)}
+.cn-poem-ctl button{border:0;background:#ffd23f;color:#123;border-radius:999px;padding:9px 14px;font:inherit;font-weight:800;cursor:pointer;margin:3px}
+.cn-poem-ctl button.alt{background:#0a3d2a;color:#fff;border:1px solid rgba(255,255,255,.3)}
+.cn-poem-ctl button.on{background:#15803d;color:#fff}
+.cn-stanza{margin:18px 4px;padding:16px 14px;border-left:4px solid rgba(255,210,63,.35);border-radius:0 16px 16px 0;background:rgba(255,255,255,.03)}
+.cn-stanza .hd{color:#ffd23f;font-weight:800;font-size:14px;margin-bottom:8px}
+.cn-line{line-height:1.9;cursor:pointer;border-radius:10px;padding:2px 8px;transition:background .3s}
+.cn-line:nth-child(odd){margin-left:18px}
+.cn-line.now{background:rgba(255,210,63,.28);box-shadow:0 0 0 1px rgba(255,210,63,.6)}
+.cn-line.hide{color:transparent;background:rgba(255,255,255,.12)}
+.cn-line.hide.shown{color:inherit;background:rgba(21,128,61,.35)}
+</style>
 <script>
-/* বিস্তারিত বোতাম */
+/* কবিতা মোড: আবৃত্তি করে সংবিধান */
 (function(){
-var EX={"1": "দেশ একটাই একক রাষ্ট্র, প্রদেশভিত্তিক ফেডারেশন নয়। সব ক্ষমতার উৎস জনগণ।", "2ক": "ইসলাম রাষ্ট্রধর্ম হলেও অন্য ধর্মের মানুষ সমান মর্যাদা ও ধর্ম পালনের অধিকার পাবেন।", "3": "সরকারি সব কাজের ভাষা বাংলা।", "4": "জাতীয় সঙ্গীত 'আমার সোনার বাংলা', পতাকা সবুজে লাল বৃত্ত, প্রতীক শাপলা।", "6": "আইন অনুযায়ী নাগরিকত্ব ঠিক হয়, পরিচয় বাংলাদেশী।", "7": "সংবিধানই সর্বোচ্চ আইন, এর বিরোধী সব আইন বাতিল। জনগণই ক্ষমতার মালিক।", "8": "চার মূলনীতি: জাতীয়তাবাদ, সমাজতন্ত্র, গণতন্ত্র, ধর্মনিরপেক্ষতা।", "11": "জনগণের নির্বাচিত প্রতিনিধির শাসন, সঙ্গে মানবাধিকার ও আইনের শাসন।", "12": "রাষ্ট্র কোনো ধর্মের পক্ষ নেবে না, ধর্মভিত্তিক রাজনীতি ও বৈষম্য চলবে না।", "15": "খাদ্য, বস্ত্র, বাসস্থান, শিক্ষা, চিকিৎসা, কর্মসংস্থান রাষ্ট্র নিশ্চিত করার চেষ্টা করবে।", "17": "সবার জন্য একই শিক্ষাব্যবস্থা, প্রাথমিক শিক্ষা ফ্রি ও বাধ্যতামূলক।", "19": "নারী-পুরুষ সমান সুযোগ, রাষ্ট্রীয় জীবনে নারীর অংশগ্রহণ নিশ্চিত করা হবে।", "26": "মৌলিক অধিকারের বিরোধী আইন বাতিল, এমন আইন বানানোও যাবে না।", "27": "আইনের চোখে সবাই সমান, আইনের সমান আশ্রয় পাবেন সবাই।", "28": "ধর্ম, জাতি, লিঙ্গ, জন্মস্থানের কারণে বৈষম্য নিষেধ। নারী ও শিশুর জন্য বিশেষ ব্যবস্থা চলবে।", "31": "আইন অনুযায়ী ছাড়া কারো জীবন, স্বাধীনতা, সম্পত্তির ক্ষতি করা যাবে না।", "32": "আইন অনুযায়ী ছাড়া জীবন ও ব্যক্তিস্বাধীনতা কেড়ে নেওয়া যাবে না।", "33": "গ্রেপ্তারের কারণ জানাতে হবে, আইনজীবী রাখা যাবে, ২৪ ঘণ্টার মধ্যে ম্যাজিস্ট্রেটের কাছে নিতে হবে।", "35": "একই অপরাধে দুইবার বিচার নয়, নির্যাতন ও নিষ্ঠুর শাস্তি নিষেধ।", "39": "মত প্রকাশ ও সংবাদপত্রের স্বাধীনতা, তবে নিরাপত্তা ও শৃঙ্খলার স্বার্থে যুক্তিসংগত বাধা চলবে।", "41": "নিজ ধর্ম পালন ও প্রচার করা যাবে, জোর করে অন্য ধর্ম শেখানো যাবে না।", "44": "মৌলিক অধিকার লঙ্ঘিত হলে হাইকোর্টে রিট করা যাবে (অনুচ্ছেদ ১০২)।", "48": "রাষ্ট্রপতি রাষ্ট্রপ্রধান, সংসদ সদস্যদের ভোটে নির্বাচিত, কাজ প্রধানমন্ত্রীর পরামর্শে।", "49": "রাষ্ট্রপতি যেকোনো দণ্ড মওকুফ, স্থগিত বা কমাতে পারেন।", "52": "সংসদের দুই-তৃতীয়াংশ ভোটে রাষ্ট্রপতিকে অপসারণ করা যায়।", "55": "নির্বাহী ক্ষমতা প্রধানমন্ত্রীর নেতৃত্বে মন্ত্রিসভার হাতে, মন্ত্রিসভা সংসদের কাছে দায়ী।", "57": "সংসদের আস্থা হারালে বা পদত্যাগ করলে প্রধানমন্ত্রীর পদ শূন্য হয়।", "59": "স্থানীয় সরকার নির্বাচিত প্রতিনিধিদের দিয়ে চলবে।", "65": "সংসদে ৩০০ সাধারণ আসন ও নারীদের জন্য ৫০ সংরক্ষিত আসন, মোট ৩৫০।", "66": "সংসদ সদস্য হতে বয়স কমপক্ষে ২৫, ঋণখেলাপি ও দেউলিয়া হলে অযোগ্য।", "70": "দল ত্যাগ করলে বা দলের বিরুদ্ধে ভোট দিলে আসন শূন্য হয়ে যায়।", "72": "দুই অধিবেশনের মাঝে ৬০ দিনের বেশি বিরতি নয়।", "80": "বিলে রাষ্ট্রপতি ১৫ দিনের মধ্যে সম্মতি দেবেন বা ফেরত পাঠাবেন, সংসদ আবার পাস করলে আইন হবে।", "83": "সংসদের আইন ছাড়া কোনো কর আরোপ বা আদায় করা যাবে না।", "87": "প্রতি অর্থবছরে সরকার বাজেট সংসদে পেশ করে।", "93": "সংসদ না বসলে জরুরি প্রয়োজনে রাষ্ট্রপতি অধ্যাদেশ জারি করতে পারেন, পরে অনুমোদন লাগে।", "94": "সুপ্রিম কোর্টের দুই বিভাগ: আপীল বিভাগ ও হাইকোর্ট বিভাগ।", "95": "প্রধান বিচারপতির পরামর্শ নিয়ে রাষ্ট্রপতি বিচারক নিয়োগ দেন।", "96": "বিচারকের অবসরের বয়স ৬৭, অসদাচরণে সুপ্রিম জুডিসিয়াল কাউন্সিল তদন্ত করে।", "102": "অধিকার রক্ষায় হাইকোর্ট রিট আদেশ দিতে পারে।", "103": "হাইকোর্টের রায়ের বিরুদ্ধে আপীল বিভাগে আপীল করা যায়।", "106": "আইনের প্রশ্নে রাষ্ট্রপতি সুপ্রিম কোর্টের মতামত চাইতে পারেন।", "116ক": "বিচারক ও ম্যাজিস্ট্রেট বিচারকাজে স্বাধীন।", "118": "নির্বাচন কমিশন প্রধানসহ সর্বোচ্চ ৫ জন, মেয়াদ ৫ বছর।", "122": "ভোটার হতে বয়স ১৮, নাগরিক ও এলাকার বাসিন্দা হতে হবে।", "123": "মেয়াদ শেষের আগের ৯০ দিনের মধ্যে সাধারণ নির্বাচন হয়।", "127": "মহা হিসাব-নিরীক্ষক ও নিয়ন্ত্রক (CAG) রাষ্ট্রপতি নিয়োগ দেন।", "133": "সরকারি চাকরির নিয়োগ ও শর্ত আইন দিয়ে ঠিক হয়।", "135": "শুনানির সুযোগ ছাড়া সরকারি কর্মচারীকে বরখাস্ত করা যাবে না।", "137": "সরকারি কর্ম কমিশন (PSC) প্রতিষ্ঠা করা হবে।", "141ক": "জরুরি অবস্থার মেয়াদ সর্বোচ্চ ১২০ দিন, সংসদের অনুমোদন লাগে।", "142": "সংবিধান সংশোধনে মোট সদস্যের দুই-তৃতীয়াংশ ভোট লাগে।", "143": "খনিজ, সমুদ্র, মহীসোপানসহ রাষ্ট্রীয় সম্পত্তির মালিক প্রজাতন্ত্র।", "148": "গুরুত্বপূর্ণ পদে তৃতীয় তফসিল অনুযায়ী শপথ নিতে হয়।", "152": "সংবিধানে ব্যবহৃত শব্দের সংজ্ঞা এখানে দেওয়া আছে।", "153": "সংবিধান কার্যকর হয় ১৬ ডিসেম্বর ১৯৭২, বাংলা পাঠই প্রামাণ্য।"};
-function en(x){return x.replace(/[০-৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d)})}
-function addDet(root){
- root.querySelectorAll('.cn-card').forEach(function(c){
-  if(c.dataset.det)return;var no=c.querySelector('.cn-no');if(!no)return;
-  var n=en(no.textContent.trim());var box=c.children[1];if(!box)return;
-  var title=box.querySelector('b')?box.querySelector('b').textContent:'';
-  var sum=box.querySelector('p')?box.querySelector('p').textContent:'';
-  var mn=box.querySelector('.cn-mn')?box.querySelector('.cn-mn').innerHTML:'';
-  c.dataset.det=1;
-  var btn=document.createElement('button');btn.className='cn-detbtn';btn.textContent='📖 বিস্তারিত';
-  var det=document.createElement('div');det.className='cn-det';
-  det.innerHTML='<b>'+title+'</b><br>📌 <b>মূল কথা:</b> '+sum+
-   (EX[n]?'<br>🔍 <b>বিস্তারিত:</b> '+EX[n]:'<br>🔍 <b>বিস্তারিত:</b> '+sum+' — এই বিধানটাই অনুচ্ছেদ '+no.textContent.trim()+'-এর মূল বিষয়, ছন্দটা মনে রাখলেই পুরোটা মনে পড়বে।')+
-   (mn?'<br>'+mn:'');
-  btn.onclick=function(){det.classList.toggle('on');btn.textContent=det.classList.contains('on')?'📕 বন্ধ করুন':'📖 বিস্তারিত'};
-  box.appendChild(btn);box.appendChild(det);
- });
+function init(){
+ var tabs=document.getElementById('cnTabs'),book=document.getElementById('cnP-book'),page=document.getElementById('constPage');
+ if(!tabs||!book||document.getElementById('cnP-poem'))return;
+ var cards=book.querySelectorAll('.cn-card');if(cards.length<100)return;
+ var btn=document.createElement('button');btn.dataset.p='poem';btn.textContent='📜 কবিতা';
+ tabs.insertBefore(btn,tabs.children[2]||null);
+ var panel=document.createElement('div');panel.className='cn-panel';panel.id='cnP-poem';
+ book.parentNode.insertBefore(panel,book.nextSibling);
+ var fs=20,mode='full',playing=false,timer=null,cur=0,sound=false,speed=2600;
+ panel.innerHTML='<div class="cn-poem-ctl">'+
+  '<button id="pmPlay">▶ আবৃত্তি</button><button id="pmSound" class="alt">🔇 শব্দ</button>'+
+  '<button id="pmSlow" class="alt">🐢 ধীরে</button><button id="pmFast" class="alt">🐇 দ্রুত</button>'+
+  '<button id="pmMinus" class="alt">A−</button><button id="pmPlus" class="alt">A+</button><br>'+
+  '<button data-m="full" class="alt on">📜 পুরো কবিতা</button><button data-m="mem" class="alt">🧠 মুখস্থ (২য় লাইন লুকানো)</button><button data-m="allhide" class="alt">🙈 সব লুকানো</button>'+
+  '<div><small id="pmProg"></small></div></div><div id="pmBody"></div>';
+ var body=panel.querySelector('#pmBody'),html='';
+ cards.forEach(function(c){
+  var no=c.querySelector('.cn-no').textContent.trim();
+  var t=c.querySelector('b').textContent;
+  var mn=c.querySelector('.cn-mn');var lines=mn?mn.innerHTML.replace(/^🎵 /,'').split('<br>'):[];
+  html+='<div class="cn-stanza"><div class="hd">অনুচ্ছেদ '+no+' · '+t+'</div>'+
+   lines.map(function(l){return '<div class="cn-line">'+l+'</div>'}).join('')+'</div>'});
+ body.innerHTML=html;
+ var lines=Array.prototype.slice.call(body.querySelectorAll('.cn-line'));
+ function apply(){body.style.fontSize=fs+'px';
+  lines.forEach(function(l,i){l.classList.remove('hide','shown');
+   if(mode==='mem'&&i%2===1)l.classList.add('hide');
+   if(mode==='allhide')l.classList.add('hide')});
+  panel.querySelector('#pmProg').textContent='লাইন '+(cur+1)+'/'+lines.length}
+ lines.forEach(function(l,i){l.onclick=function(){
+   if(l.classList.contains('hide'))l.classList.toggle('shown');else{cur=i;mark()}}});
+ function mark(){lines.forEach(function(l,i){l.classList.toggle('now',i===cur)});
+  if(lines[cur])lines[cur].scrollIntoView({behavior:'smooth',block:'center'});
+  panel.querySelector('#pmProg').textContent='লাইন '+(cur+1)+'/'+lines.length;
+  if(sound&&window.speechSynthesis){speechSynthesis.cancel();
+   var u=new SpeechSynthesisUtterance(lines[cur].textContent);u.lang='bn-BD';u.rate=.9;speechSynthesis.speak(u)}}
+ function step(){if(!playing)return;mark();cur++;
+  if(cur>=lines.length){stop();cur=0;return}
+  timer=setTimeout(step,speed)}
+ function stop(){playing=false;clearTimeout(timer);
+  panel.querySelector('#pmPlay').textContent='▶ আবৃত্তি';
+  if(window.speechSynthesis)speechSynthesis.cancel()}
+ panel.querySelector('#pmPlay').onclick=function(){
+  if(playing){stop();return}playing=true;this.textContent='⏸ থামান';step()};
+ panel.querySelector('#pmSound').onclick=function(){sound=!sound;
+  this.textContent=sound?'🔊 শব্দ':'🔇 শব্দ';this.classList.toggle('on',sound);
+  if(!sound&&window.speechSynthesis)speechSynthesis.cancel()};
+ panel.querySelector('#pmSlow').onclick=function(){speed=Math.min(6000,speed+700)};
+ panel.querySelector('#pmFast').onclick=function(){speed=Math.max(900,speed-700)};
+ panel.querySelector('#pmMinus').onclick=function(){fs=Math.max(15,fs-2);apply()};
+ panel.querySelector('#pmPlus').onclick=function(){fs=Math.min(30,fs+2);apply()};
+ panel.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){
+  mode=b.dataset.m;panel.querySelectorAll('[data-m]').forEach(function(x){x.classList.toggle('on',x===b)});apply()}});
+ apply();
+ btn.onclick=function(){
+  tabs.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===btn)});
+  document.querySelectorAll('.cn-panel').forEach(function(p){p.classList.toggle('on',p===panel)});
+  var top=document.getElementById('cnTop');if(top)top.style.display='none';
+  ['cnQ','cnChips','cnList','cnSched'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display='none'});
+  page.scrollTop=0};
+ tabs.addEventListener('click',function(e){var b=e.target.closest('button');
+  if(b&&b!==btn){panel.classList.remove('on');stop()}});
 }
-function init(){var page=document.getElementById('constPage');if(!page)return;
- addDet(page);new MutationObserver(function(){addDet(page)}).observe(page,{childList:true,subtree:true});}
-init();setTimeout(init,1000);setTimeout(init,2500);
+init();setTimeout(init,900);setTimeout(init,2200);setTimeout(init,4000);
 })();
 </script>
 </body></html>
