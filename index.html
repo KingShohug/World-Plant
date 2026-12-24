@@ -10120,7 +10120,7 @@ window.__seatBox=function(pick,openPop){
      if(filter==='women'&&s.no<301)return;
      if(q&&(s.no+' '+bn(s.no)+' '+s.area+' '+s.name+' '+s.party+' '+s.role).toLowerCase().indexOf(q)<0)return;
      var b=document.createElement('button');b.className='cnc';
-     b.innerHTML='<b style="font-size:19px">আসন '+bn(s.no)+'</b><span>'+s.area+'</span>'+(s.role?'<small>⭐ '+s.role.split(' ·')[0]+'</small>':'');
+     b.innerHTML='<img class="mpThumb" data-no="'+s.no+'" alt="" style="display:none;width:100%;height:96px;object-fit:cover;object-position:top;border-radius:12px;margin-bottom:6px"><b style="font-size:19px">আসন '+bn(s.no)+'</b><span>'+s.area+'</span>'+(s.role?'<small>⭐ '+s.role.split(' ·')[0]+'</small>':'');
      b.onclick=function(){
        var html='<div id="mpPhoto" style="text-align:center;margin-bottom:10px">📷</div><div style="line-height:2">'
        +'<b>এলাকা:</b> '+s.area+'<br>'
@@ -10133,38 +10133,232 @@ window.__seatBox=function(pick,openPop){
        openPop('আসন '+bn(s.no)+' · '+s.area,null,html);mpPhoto(s.no)};
      grid.appendChild(b)});
    if(!grid.children.length)grid.innerHTML='<p>পাওয়া যায়নি</p>';
+   mpThumbs(grid);
  }
 
  var mpListP=null,mpDB=null;
- function mpOpenDB(){return new Promise(function(res,rej){if(mpDB)return res(mpDB);var r=indexedDB.open('mpphotos',1);r.onupgradeneeded=function(){r.result.createObjectStore('p')};r.onsuccess=function(){mpDB=r.result;res(mpDB)};r.onerror=function(){rej(r.error)};});}
+ function mpOpenDB(){return new Promise(function(res,rej){if(mpDB)return res(mpDB);var r=indexedDB.open('mpphotos4',1);r.onupgradeneeded=function(){r.result.createObjectStore('p')};r.onsuccess=function(){mpDB=r.result;res(mpDB)};r.onerror=function(){rej(r.error)};});}
  function mpGet(no){return mpOpenDB().then(function(db){return new Promise(function(res){var q=db.transaction('p').objectStore('p').get(no);q.onsuccess=function(){res(q.result||null)};q.onerror=function(){res(null)};});}).catch(function(){return null});}
  function mpPut(no,val){return mpOpenDB().then(function(db){return new Promise(function(res){var q=db.transaction('p','readwrite').objectStore('p').put(val,no);q.onsuccess=function(){res(1)};q.onerror=function(){res(0)};});}).catch(function(){return 0});}
  function mpKeys(){return mpOpenDB().then(function(db){return new Promise(function(res){var q=db.transaction('p').objectStore('p').getAllKeys();q.onsuccess=function(){res(q.result||[])};q.onerror=function(){res([])};});}).catch(function(){return []});}
- function mpProxy(u){var g=u.replace('https://www.parliament.gov.bd','https://www-parliament-gov-bd.translate.goog')+(u.indexOf('?')<0?'?':'&')+'_x_tr_sl=en&_x_tr_tl=bn&_x_tr_hl=en';return [g,'https://api.allorigins.win/raw?url='+encodeURIComponent(u),'https://r.jina.ai/'+u,'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u),'https://corsproxy.io/?url='+encodeURIComponent(u),'https://proxy.cors.sh/'+u,'https://api.cors.lol/?url='+encodeURIComponent(u),u];}
- function mpFetch(u,asBlob){
-   var list=mpProxy(u),k=0;
-   function go(){if(k>=list.length)return Promise.reject(0);
-     var ctl=('AbortController' in window)?new AbortController():null;
-     var tm=ctl?setTimeout(function(){ctl.abort()},9000):0;
-     return fetch(list[k++],ctl?{signal:ctl.signal}:undefined).then(function(r){clearTimeout(tm);if(!r.ok)throw 0;return asBlob?r.blob():r.text();}).then(function(v){if(!asBlob&&(v.length<500||(v.indexOf('Women Seat')<0&&v.indexOf('Panchagarh')<0)))throw 0;return v;}).catch(function(){clearTimeout(tm);return go();});}
-   return go();
+ function mpListProxy(u){var g=u.replace('https://www.parliament.gov.bd','https://www-parliament-gov-bd.translate.goog')+(u.indexOf('?')<0?'?':'&')+'_x_tr_sl=en&_x_tr_tl=bn&_x_tr_hl=en';
+   return ['https://web.archive.org/web/2026id_/'+u,'https://web.archive.org/web/2026/'+u,g,'https://api.allorigins.win/raw?url='+encodeURIComponent(u),'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u),'https://corsproxy.io/?url='+encodeURIComponent(u),'https://api.cors.lol/?url='+encodeURIComponent(u),'https://proxy.corsfix.com/?'+u,'https://cors.eu.org/'+u,'https://api.corsproxy.org/'+u,'https://corsproxy.link/?url='+encodeURIComponent(u),'https://test.cors.workers.dev/?'+u,'https://cors.bridged.cc/'+u,'https://proxy.cors.sh/'+u,'https://r.jina.ai/'+u,u];}
+ function mpImgProxy(u){if(u.indexOf('wikimedia.org')>-1)return [u];
+   var bare=u.replace(/^https?:\/\//,'');return ['https://wsrv.nl/?url='+encodeURIComponent(bare)+'&w=300&h=360&fit=cover&a=top&output=jpg&q=82','https://images.weserv.nl/?url='+encodeURIComponent(bare)+'&w=300&h=360&fit=cover&a=top&output=jpg&q=82',u,'https://api.allorigins.win/raw?url='+encodeURIComponent(u),'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u)];}
+ function mpOne(url,asBlob,ms){
+   var ctl=('AbortController' in window)?new AbortController():null;
+   var tm=ctl?setTimeout(function(){ctl.abort()},ms):0;
+   var opt=ctl?{signal:ctl.signal}:{};
+   if(url.indexOf('proxy.cors.sh')>-1)opt.headers={'x-cors-api-key':'temp'};
+   return fetch(url,opt).then(function(r){clearTimeout(tm);if(!r.ok)throw 0;return asBlob?r.blob():r.text();}).then(function(v){
+     if(asBlob){if(!v||v.size<1000||(v.type&&v.type.indexOf('image')!==0))throw 0;}
+     else if(!v||v.length<500||(v.indexOf('/api/upload/')<0&&v.indexOf('<img')<0))throw 0;
+     return v;}).catch(function(e){clearTimeout(tm);throw e;});
+ }
+ function mpRace(list,asBlob,ms){
+   return new Promise(function(res,rej){var left=list.length,done=false;
+     if(!left)return rej(0);
+     list.forEach(function(url){mpOne(url,asBlob,ms).then(function(v){if(!done){done=true;res(v);}}).catch(function(){if(--left===0&&!done)rej(0);});});
+   });
+ }
+ function mpFetch(u,asBlob){return mpRace(asBlob?mpImgProxy(u):mpListProxy(u),asBlob,asBlob?25000:60000);}
+ function mpJsonp(makeUrl,ms){
+   return new Promise(function(res,rej){
+     var cb='mpcb'+Math.random().toString(36).slice(2),s=document.createElement('script'),done=false;
+     var tm=setTimeout(function(){finish(0);},ms||45000);
+     function finish(v){if(done)return;done=true;clearTimeout(tm);try{delete window[cb];}catch(e){window[cb]=undefined;}if(s.parentNode)s.parentNode.removeChild(s);v?res(v):rej(0);}
+     window[cb]=function(data){finish(data);};
+     s.onerror=function(){finish(0);};
+     s.src=makeUrl(cb);document.head.appendChild(s);
+   });
+ }
+ function mpCleanSrc(src){src=(src||'').replace(/&amp;/g,'&');
+   var m=src.match(/\/api\/upload\/[A-Za-z0-9-]+\.(?:jpe?g|png|webp)/i);
+   if(m)return 'https://www.parliament.gov.bd'+m[0];
+   if(src.indexOf('//')===0)return 'https:'+src;
+   if(src.indexOf('http')!==0)return 'https://www.parliament.gov.bd'+(src.charAt(0)==='/'?'':'/')+src;
+   return src;}
+ function mpParseList(h,offset){
+   var map={},srcs=[];
+   try{var doc=new DOMParser().parseFromString(h,'text/html');
+     doc.querySelectorAll('tr').forEach(function(tr){var img=tr.querySelector('img');if(!img)return;
+       var src=img.getAttribute('src')||img.getAttribute('data-src')||'';
+       if(src.indexOf('/api/upload/')>-1)srcs.push(mpCleanSrc(src));});
+     if(srcs.length<10){srcs=[];doc.querySelectorAll('img').forEach(function(img){
+       var src=img.getAttribute('src')||'';if(src.indexOf('/api/upload/')>-1)srcs.push(mpCleanSrc(src));});}
+   }catch(e){}
+   if(srcs.length<10){
+     var re=/\/api\/upload\/[A-Za-z0-9-]+\.(?:jpe?g|png|webp)/gi,m,seen={};srcs=[];
+     while((m=re.exec(h))){if(!seen[m[0]]){seen[m[0]]=1;srcs.push(mpCleanSrc(m[0]));}}
+   }
+   srcs.forEach(function(src,i){var no=(offset||0)+i+1;if(no>=1&&no<=350)map[no]=src;});
+   return map;
+ }
+ function mpParliamentMap(){
+   var base='https://www.parliament.gov.bd/members/list-of-members?limit=350&page=1';
+   var tries=[
+     function(){return mpJsonp(function(cb){return 'https://api.allorigins.win/get?url='+encodeURIComponent(base)+'&callback='+cb;}).then(function(d){return (d&&d.contents)||'';});},
+     function(){return mpJsonp(function(cb){return 'https://jsonp.afeld.me/?url='+encodeURIComponent(base)+'&callback='+cb;}).then(function(d){return typeof d==='string'?d:JSON.stringify(d);});},
+     function(){return fetch('https://archive.org/wayback/available?url='+encodeURIComponent(base)).then(function(r){return r.json();}).then(function(j){
+       var snap=j&&j.archived_snapshots&&j.archived_snapshots.closest;
+       if(!snap||!snap.url)throw 0;
+       return mpOne(snap.url.replace('/web/','/web/').replace(/(\/web\/\d+)\//,'$1id_/'),false,60000);});},
+     function(){return mpFetch(base);},
+     function(){return mpFetch('https://parliament.gov.bd/members/list-of-members?limit=350&page=1');},
+     function(){return mpFetch('http://www.parliament.gov.bd/members/list-of-members?limit=350&page=1');}
+   ];
+   var map={},i=0;
+   function step(){
+     if(Object.keys(map).length>=340||i>=tries.length){
+       if(Object.keys(map).length>=340)return Promise.resolve(map);
+       var jobs=[];for(var pg=1;pg<=7;pg++)(function(pg){
+         jobs.push(mpFetch('https://www.parliament.gov.bd/members/list-of-members?limit=50&page='+pg).then(function(h){return mpParseList(h,(pg-1)*50);}).catch(function(){return {};}));
+       })(pg);
+       return Promise.all(jobs).then(function(parts){
+         parts.forEach(function(part){Object.keys(part).forEach(function(k){if(!map[k])map[k]=part[k];});});
+         return map;});
+     }
+     return tries[i++]().then(function(h){
+       var m=mpParseList(h||'',0);
+       Object.keys(m).forEach(function(k){if(!map[k])map[k]=m[k];});
+     }).catch(function(){}).then(step);
+   }
+   return step();
+ }
+ function mpJson(url,tries){
+   return fetch(url).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(e){
+     if(tries>1)return new Promise(function(res){setTimeout(res,2500);}).then(function(){return mpJson(url,tries-1);});
+     throw e;});
+ }
+ function mpPageImages(host,seatTitle){
+   var nos=Object.keys(seatTitle),map={},jobs=[];
+   for(var i=0;i<nos.length;i+=40)(function(batch){
+     var titles=batch.map(function(n){return seatTitle[n];}).join('|');
+     jobs.push(mpJson('https://'+host+'/w/api.php?action=query&prop=pageimages&format=json&origin=*&redirects=1&pithumbsize=480&titles='+encodeURIComponent(titles),3).then(function(j){
+       var q=j.query||{},norm={},redir={},byTitle={};
+       (q.normalized||[]).forEach(function(n){norm[n.to]=n.from;});
+       (q.redirects||[]).forEach(function(n){redir[n.to]=n.from;});
+       Object.keys(q.pages||{}).forEach(function(k){var pg=q.pages[k];
+         if(pg.thumbnail&&pg.thumbnail.source&&!/map|election|constituency|logo|flag|seal|emblem/i.test(pg.pageimage||pg.thumbnail.source)){var tt=pg.title;if(redir[tt])tt=redir[tt];if(norm[tt])tt=norm[tt];byTitle[tt]=pg.thumbnail.source;}});
+       batch.forEach(function(n){var u=byTitle[seatTitle[n]];if(u)map[n]=u;});
+     }).catch(function(){}));
+   })(nos.slice(i,i+40));
+   return Promise.all(jobs).then(function(){return map;});
+ }
+ function mpWikiMap(){
+   var api='https://en.wikipedia.org/w/api.php?action=parse&prop=text&format=json&origin=*&page='+encodeURIComponent('List of members of the 13th Jatiya Sangsad');
+   return mpJson(api,4).then(function(j){
+     var html=j&&j.parse&&j.parse.text&&j.parse.text['*'];if(!html)throw 0;
+     var doc=new DOMParser().parseFromString(html,'text/html'),seatTitle={},lastNo=0;
+     doc.querySelectorAll('tr').forEach(function(tr){
+       var cells=tr.querySelectorAll('td');if(cells.length<3)return;
+       var no=parseInt((cells[0].textContent||'').trim(),10);
+       if(no>=1&&no<=350)lastNo=no;else no=lastNo;
+       if(!no)return;
+       var cell=cells[2],links=cell.querySelectorAll('a[href^="/wiki/"]');
+       var a=links.length?links[links.length-1]:null;
+       var title=a?decodeURIComponent(a.getAttribute('href').slice(6)).replace(/_/g,' '):'';
+       title=title.replace(/\s+/g,' ').trim();
+       if(title&&title.indexOf(':')<0)seatTitle[no]=title;
+     });
+     if(Object.keys(seatTitle).length<100)throw 0;
+     return mpPageImages('en.wikipedia.org',seatTitle).then(function(map){return {map:map,seatTitle:seatTitle};});
+   });
+ }
+ function mpBnMap(){
+   var seatTitle={};
+   SEATS.forEach(function(s){seatTitle[s[0]]=s[2];});
+   WOMEN.forEach(function(w,i){seatTitle[301+i]=w[0];});
+   return mpPageImages('bn.wikipedia.org',seatTitle);
+ }
+ function mpCommonsMap(seatTitle,have){
+   var nos=Object.keys(seatTitle).filter(function(n){return !have[n];}),map={},idx=0;
+   function one(n){
+     var name=seatTitle[n],toks=name.toLowerCase().split(' ').filter(function(x){return x.length>2;});
+     return mpJson('https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url&iiurlwidth=480&format=json&origin=*&gsrsearch='+encodeURIComponent(name+' filetype:bitmap'),2)
+       .then(function(j){
+         var pages=(j.query&&j.query.pages)||{};
+         var list=Object.keys(pages).map(function(k){return pages[k];}).sort(function(a,b){return (a.index||0)-(b.index||0);});
+         for(var i=0;i<list.length;i++){var pg=list[i],ii=pg.imageinfo&&pg.imageinfo[0];
+           if(ii&&(ii.thumburl||ii.url)&&toks.filter(function(x){return pg.title.toLowerCase().indexOf(x)>-1;}).length>=2){map[n]=ii.thumburl||ii.url;break;}}
+       }).catch(function(){});
+   }
+   function step(){
+     if(idx>=nos.length)return Promise.resolve(map);
+     var batch=nos.slice(idx,idx+8);idx+=batch.length;
+     return Promise.all(batch.map(one)).then(step);
+   }
+   return step();
+ }
+ function mpWikiSearchMap(seatTitle,have){
+   var bnName={};SEATS.forEach(function(s){bnName[s[0]]=s[2];});WOMEN.forEach(function(w,i){bnName[301+i]=w[0];});
+   var nos=Object.keys(seatTitle).filter(function(n){return !have[n];}),map={},idx=0;
+   function search(host,q,name){
+     var toks=name.toLowerCase().split(/\s+/).filter(function(x){return x.length>2;});
+     return mpJson('https://'+host+'/w/api.php?action=query&generator=search&gsrnamespace=0&gsrlimit=5&prop=pageimages&pithumbsize=480&format=json&origin=*&gsrsearch='+encodeURIComponent(q),2)
+       .then(function(j){
+         var pages=(j.query&&j.query.pages)||{};
+         var list=Object.keys(pages).map(function(k){return pages[k];}).sort(function(a,b){return (a.index||0)-(b.index||0);});
+         for(var i=0;i<list.length;i++){var pg=list[i],tt=(pg.title||'').toLowerCase();
+           var hit=toks.filter(function(x){return tt.indexOf(x)>-1;}).length;
+           if(hit>=Math.min(2,toks.length)&&pg.thumbnail&&pg.thumbnail.source&&!/map|election|constituency|logo|flag|seal|emblem/i.test(pg.pageimage||pg.thumbnail.source))return pg.thumbnail.source;}
+         return '';
+       }).catch(function(){return '';});
+   }
+   function one(n){
+     return search('en.wikipedia.org',seatTitle[n]+' Bangladesh politician',seatTitle[n]).then(function(u){
+       if(u){map[n]=u;return;}
+       var bn=bnName[n]||seatTitle[n];
+       return search('bn.wikipedia.org',bn,bn).then(function(u2){if(u2)map[n]=u2;});
+     });
+   }
+   function step(){
+     if(idx>=nos.length)return Promise.resolve(map);
+     var batch=nos.slice(idx,idx+6);idx+=batch.length;
+     return Promise.all(batch.map(one)).then(step);
+   }
+   return step();
+ }
+ function mpApiMap(){
+   var eps=['/api/members','/api/member','/api/members/list','/api/member/list','/api/parliament-members','/api/parliament/members','/api/list-of-members','/api/members?limit=350&page=1','/api/member?limit=350&page=1','/api/current-members','/api/mp','/api/mps'];
+   var i=0;
+   function step(){
+     if(i>=eps.length)return Promise.resolve({});
+     var u='https://www.parliament.gov.bd'+eps[i++];
+     return mpOne(u,false,20000).catch(function(){return mpRace(mpListProxy(u),false,30000);}).then(function(h){
+       var m=mpParseList(h||'',0);
+       return Object.keys(m).length>=300?m:step();
+     }).catch(step);
+   }
+   return step();
  }
  function mpMap(){
    if(mpListP)return mpListP;
-   try{var c=localStorage.getItem('mpmap');if(c){mpListP=Promise.resolve(JSON.parse(c));return mpListP;}}catch(e){}
-   mpListP=mpFetch('https://www.parliament.gov.bd/members/list-of-members?limit=350&page=1').then(function(h){
-     var doc=new DOMParser().parseFromString(h,'text/html'),map={};
-     doc.querySelectorAll('tr').forEach(function(tr){
-       var img=tr.querySelector('img');if(!img)return;
-       var txt=tr.textContent.replace(/\s+/g,' ');
-       var ms=txt.match(/(\d{1,3})\s+(?=[A-Z])/g),w=txt.match(/Women Seat-(\d{1,2})/);
-       var src=img.getAttribute('src')||'';
-       if(src.indexOf('http')!==0)src='https://www.parliament.gov.bd'+(src.charAt(0)==='/'?'':'/')+src;
-       if(w)map[300+parseInt(w[1],10)]=src;
-       else if(ms)map[parseInt(ms[ms.length-1],10)]=src;
+   var cached={};
+   try{var c=localStorage.getItem('mpmap11');if(c){cached=JSON.parse(c)||{};
+     if(Object.keys(cached).length>=340){mpListP=Promise.resolve(cached);return mpListP;}}}catch(e){}
+   mpListP=mpApiMap().then(function(am){return Object.keys(am).length>=300?am:mpParliamentMap();}).catch(function(){return {};}).then(function(pm){
+     var map={};
+     Object.keys(pm).forEach(function(k){map[k]=pm[k];});
+     Object.keys(cached).forEach(function(k){if(!map[k])map[k]=cached[k];});
+     if(Object.keys(map).length>=340)return map;
+     return mpWikiMap().catch(function(){return {map:{},seatTitle:{}};}).then(function(w){
+       Object.keys(w.map||{}).forEach(function(k){if(!map[k])map[k]=w.map[k];});
+       return mpBnMap().catch(function(){return {};}).then(function(bm){
+         Object.keys(bm).forEach(function(k){if(!map[k])map[k]=bm[k];});
+         return mpCommonsMap(w.seatTitle||{},map).catch(function(){return {};}).then(function(cm){
+           Object.keys(cm).forEach(function(k){if(!map[k])map[k]=cm[k];});
+           return mpWikiSearchMap(w.seatTitle||{},map).catch(function(){return {};}).then(function(sm){
+             Object.keys(sm).forEach(function(k){if(!map[k])map[k]=sm[k];});
+             return map;});
+         });
+       });
      });
-     if(Object.keys(map).length<100)throw 0;
-     try{localStorage.setItem('mpmap',JSON.stringify(map))}catch(e){}
+   }).then(function(map){
+     var cnt={};Object.keys(map).forEach(function(k){cnt[map[k]]=(cnt[map[k]]||0)+1;});
+     Object.keys(map).forEach(function(k){if(cnt[map[k]]>2)delete map[k];});
+     if(!Object.keys(map).length)throw 0;
+     try{localStorage.setItem('mpmap11',JSON.stringify(map))}catch(e){}
      return map;
    });
    mpListP.catch(function(){mpListP=null;});
@@ -10172,8 +10366,9 @@ window.__seatBox=function(pick,openPop){
  }
  function mpSave(no,src){
    return mpFetch(src,true).then(function(b){
-     if(b.size<1000)throw 0;
-     return new Promise(function(res){var fr=new FileReader();fr.onload=function(){mpPut(no,fr.result).then(res)};fr.onerror=function(){res(0)};fr.readAsDataURL(b);});
+     return new Promise(function(res,rej){var fr=new FileReader();
+       fr.onload=function(){mpPut(no,fr.result).then(function(ok){ok?res(1):rej(0)});};
+       fr.onerror=function(){rej(0)};fr.readAsDataURL(b);});
    });
  }
  function mpPhoto(no){
@@ -10187,6 +10382,18 @@ window.__seatBox=function(pick,openPop){
        mpSave(no,src).catch(function(){});
      });
    }).catch(function(){box.innerHTML='<div style="text-align:center;opacity:.75;font-size:.9rem">📷 ছবি আসেনি, ইন্টারনেট চালু করে আবার খুলুন</div>';});
+ }
+ var mpThumbCache={};
+ function mpThumbs(grid){
+   function put(im,src){if(!src)return;im.onload=function(){im.style.display='block'};im.onerror=function(){im.style.display='none'};im.src=src;}
+   grid.querySelectorAll('img.mpThumb').forEach(function(im){
+     var no=+im.getAttribute('data-no');
+     if(mpThumbCache[no]){put(im,mpThumbCache[no]);return;}
+     mpGet(no).then(function(c){
+       if(c){mpThumbCache[no]=c;put(im,c);return;}
+       return mpMap().then(function(map){var src=map[no];if(src){mpThumbCache[no]=src;put(im,src);mpSave(no,src).catch(function(){});}});
+     }).catch(function(){});
+   });
  }
  function mpDownloadAll(btn){
    btn.disabled=true;
@@ -10203,8 +10410,8 @@ window.__seatBox=function(pick,openPop){
            btn.textContent=fail?('📷 আবার চেষ্টা করুন ('+bn(done)+'/'+bn(nos.length)+' ডাউনলোড হয়েছে)'):'✅ সব ছবি ডাউনলোড হয়ে গেছে ('+bn(done)+'টি)';
            return;
          }
-         var batch=todo.slice(idx,idx+4);idx+=batch.length;
-         Promise.all(batch.map(function(n){return mpSave(n,map[n]).then(function(){done++}).catch(function(){fail++})})).then(function(){
+         var batch=todo.slice(idx,idx+6);idx+=batch.length;
+         Promise.all(batch.map(function(n){return mpSave(n,map[n]).then(function(){done++}).catch(function(){return mpSave(n,map[n]).then(function(){done++}).catch(function(){fail++})})})).then(function(){
            btn.textContent='⏳ ডাউনলোড হচ্ছে '+bn(done)+'/'+bn(nos.length)+(fail?' · ব্যর্থ '+bn(fail):'');
            step();
          });
